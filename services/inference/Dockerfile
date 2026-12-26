@@ -8,5 +8,5 @@ COPY services/inference/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY shared/ ./shared/
-COPY services/inference/*.py .
+COPY services/inference/*.py ./
 CMD ["python", "-u", "main.py"]

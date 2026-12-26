@@ -43,7 +43,6 @@ def update_bar(ticker: dict, ts: float, open_bars: dict, last_vol: dict) -> dict
 
 
 def flush_expired(open_bars: dict, now_ts: float) -> list[dict]:
-    """Pop and return any open bars whose minute has already ended."""
-    now_min = int(now_ts // 60) * 60
-    expired = [sym for sym, bar in open_bars.items() if bar["minute"] < now_min]
+    """Pop and return open bars whose minute ended at least 2s ago."""
+    expired = [sym for sym, bar in open_bars.items() if bar["minute"] + 62 <= now_ts]
     return [open_bars.pop(sym) for sym in expired]

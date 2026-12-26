@@ -19,7 +19,10 @@ def parse_bar(fields: dict) -> dict:
 
 def process_bar(bar: dict, conn, loader: ModelReloader, ema: EmaTracker, brokers: dict, prev_close: dict):
     loader.maybe_reload()
-    insert_row(conn, "bars_1m", {k: bar[k] for k in ("symbol", "bar_ts", "open", "high", "low", "close", "volume")}, "ON CONFLICT (symbol, bar_ts) DO NOTHING")
+    cur = insert_row(conn, "bars_1m", {k: bar[k] for k in ("symbol", "bar_ts", "open", "high", "low", "close", "volume")}, "ON CONFLICT (symbol, bar_ts) DO NOTHING")
+    if cur.rowcount == 0:
+        conn.commit()
+        return
     sym, close, bar_ts = bar["symbol"], bar["close"], bar["bar_ts"]
 
     if sym not in prev_close:

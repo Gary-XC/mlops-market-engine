@@ -44,7 +44,7 @@ jobs:
           HOST: ${{ secrets.M710Q_HOST }}
           USER: ${{ secrets.M710Q_USER }}
           SSH_KEY: ${{ secrets.M710Q_SSH_KEY }}
-          DEPLOY_DIR: ${{ secrets.M710Q_DEPLOY_DIR || '~/mlops-market-engine/model_artifacts' }}
+          DEPLOY_DIR: ${{ secrets.M710Q_DEPLOY_DIR || 'mlops-market-engine/model_artifacts' }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/m710q

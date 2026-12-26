@@ -61,4 +61,4 @@ def load_recent_closes(conn, limit: int = 60) -> dict[str, list[float]]:
 def insert_row(conn, table: str, row: dict, on_conflict: str = ""):
     cols = ", ".join(row)
     vals = ", ".join(f"%({k})s" for k in row)
-    conn.execute(f"INSERT INTO {table} ({cols}) VALUES ({vals}) {on_conflict}", row)
+    return conn.execute(f"INSERT INTO {table} ({cols}) VALUES ({vals}) {on_conflict}", row)
