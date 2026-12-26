@@ -3,3 +3,7 @@
 
 # Environment
 .env
+.venv
+
+# Data
+data/raw/*.parquet
