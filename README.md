@@ -55,9 +55,9 @@ A production-style end-to-end MLOps pipeline with CI/CD artifact deployment, hot
 └── docker-compose.yml
 ```
 
-## 1. Dataset
+## Dataset
 
-Historical Coinbase 1-minute Parquet files (`btc_usd_60s.parquet`, `eth_usd_60s.parquet`) live in `data/raw/` (or `training/data/`, both gitignored).
+Historical Coinbase 1-minute Parquet files (`btc_usd_60s.parquet`, `eth_usd_60s.parquet`) live in `data/raw/` (or `training/data/`, both gitignored). (Coinbase was chosen over Binance, since Binance is not available in Canada)
 
 ```bash
 # Optional: refresh historical Coinbase candles (chosen over Binance for Canada availability)
@@ -75,7 +75,7 @@ python training/export_champion.py
 
 Pushing updated files under `model_artifacts/**` to `main` triggers `.github/workflows/deploy-model.yml` to validate the model and atomically replace it on the server. `services/inference` watches `model.txt` `mtime` and hot-reloads in memory with zero dropped bars.
 
-## 2. Model Deployment
+## Model Deployment
 
 ### Start the Stack
 
