@@ -1,0 +1,57 @@
+name: Deploy Champion Model
+
+on:
+  push:
+    branches: [main]
+    paths: ["model_artifacts/**"]
+  workflow_dispatch:
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install smoke-test dependencies
+        run: pip install --no-cache-dir lightgbm numpy
+
+      - name: Smoke test model artifacts
+        run: |
+          python - <<'EOF'
+          import json, math
+          import lightgbm as lgb
+          from shared.features import FEATURE_NAMES
+
+          booster = lgb.Booster(model_file="model_artifacts/model.txt")
+          meta = json.loads(open("model_artifacts/metadata.json").read())
+
+          assert meta["feature_names"] == FEATURE_NAMES, "metadata.json feature mismatch"
+          assert booster.feature_name() == FEATURE_NAMES, "model.txt feature mismatch"
+          for f in FEATURE_NAMES:
+              assert meta["feature_stats"][f]["std"] > 0, f"invalid std for {f}"
+
+          prob = float(booster.predict([[0.001, 0.005, 0.0002]])[0])
+          assert math.isfinite(prob) and 0.0 <= prob <= 1.0, f"invalid prediction: {prob}"
+          print(f"Smoke test passed: v{meta['version']} dummy prob_up={prob:.4f}")
+          EOF
+
+      - name: Deploy model_artifacts to M710q
+        env:
+          HOST: ${{ secrets.M710Q_HOST }}
+          USER: ${{ secrets.M710Q_USER }}
+          SSH_KEY: ${{ secrets.M710Q_SSH_KEY }}
+          DEPLOY_DIR: ${{ secrets.M710Q_DEPLOY_DIR || '~/mlops-market-engine/model_artifacts' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/m710q
+          chmod 600 ~/.ssh/m710q
+          SSH_OPTS="-i ~/.ssh/m710q -o StrictHostKeyChecking=accept-new"
+
+          ssh $SSH_OPTS "$USER@$HOST" "mkdir -p $DEPLOY_DIR"
+          scp $SSH_OPTS model_artifacts/metadata.json "$USER@$HOST:$DEPLOY_DIR/metadata.json"
+          scp $SSH_OPTS model_artifacts/model.txt "$USER@$HOST:$DEPLOY_DIR/model.txt.tmp"
+          ssh $SSH_OPTS "$USER@$HOST" "mv $DEPLOY_DIR/model.txt.tmp $DEPLOY_DIR/model.txt"
