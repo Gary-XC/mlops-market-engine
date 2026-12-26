@@ -1,4 +1,4 @@
-# Barebones 24/7 MLOps Crypto Pipeline
+# MLOps Live Crypto Pipeline
 
 A production-style end-to-end MLOps pipeline with CI/CD artifact deployment, hot-reloading inference.
 
@@ -55,7 +55,7 @@ A production-style end-to-end MLOps pipeline with CI/CD artifact deployment, hot
 └── docker-compose.yml
 ```
 
-## 1. Offline Training (Workstation)
+## 1. Dataset
 
 Historical Coinbase 1-minute Parquet files (`btc_usd_60s.parquet`, `eth_usd_60s.parquet`) live in `data/raw/` (or `training/data/`, both gitignored).
 
