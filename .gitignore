@@ -1,9 +1,19 @@
-# vscode libraries
-.vscode
-
-# Environment
+# IDE & environment
+.vscode/
 .env
-.venv
+.venv/
 
-# Data
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Historical market data (gitignored)
 data/raw/*.parquet
+training/data/*.parquet
+
+# Local MLflow tracking store
+mlflow.db
+mlflow.db-*
+mlruns/
+mlartifacts/
