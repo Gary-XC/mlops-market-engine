@@ -39,19 +39,41 @@ jobs:
           print(f"Smoke test passed: v{meta['version']} dummy prob_up={prob:.4f}")
           EOF
 
-      - name: Deploy model_artifacts to M710q
+      - name: Install cloudflared
+        run: |
+          install -d "$HOME/.local/bin"
+          curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o "$HOME/.local/bin/cloudflared"
+          chmod +x "$HOME/.local/bin/cloudflared"
+
+      - name: Deploy model_artifacts to M710q via Cloudflare Tunnel SSH
         env:
           HOST: ${{ secrets.M710Q_HOST }}
           USER: ${{ secrets.M710Q_USER }}
           SSH_KEY: ${{ secrets.M710Q_SSH_KEY }}
           DEPLOY_DIR: ${{ secrets.M710Q_DEPLOY_DIR || 'mlops-market-engine/model_artifacts' }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/m710q
           chmod 600 ~/.ssh/m710q
-          SSH_OPTS="-i ~/.ssh/m710q -o StrictHostKeyChecking=accept-new"
 
-          ssh $SSH_OPTS "$USER@$HOST" "mkdir -p $DEPLOY_DIR"
-          scp $SSH_OPTS model_artifacts/metadata.json "$USER@$HOST:$DEPLOY_DIR/metadata.json"
-          scp $SSH_OPTS model_artifacts/model.txt "$USER@$HOST:$DEPLOY_DIR/model.txt.tmp"
-          ssh $SSH_OPTS "$USER@$HOST" "mv $DEPLOY_DIR/model.txt.tmp $DEPLOY_DIR/model.txt"
+          if [ -n "$CF_ACCESS_CLIENT_ID" ] && [ -n "$CF_ACCESS_CLIENT_SECRET" ]; then
+            export TUNNEL_SERVICE_TOKEN_ID="$CF_ACCESS_CLIENT_ID"
+            export TUNNEL_SERVICE_TOKEN_SECRET="$CF_ACCESS_CLIENT_SECRET"
+          fi
+
+          cat > ~/.ssh/config <<EOF
+          Host m710q
+            HostName $HOST
+            User $USER
+            IdentityFile ~/.ssh/m710q
+            StrictHostKeyChecking accept-new
+            ProxyCommand $HOME/.local/bin/cloudflared access ssh --hostname %h
+          EOF
+          chmod 600 ~/.ssh/config
+
+          ssh m710q "mkdir -p $DEPLOY_DIR"
+          scp model_artifacts/metadata.json "m710q:$DEPLOY_DIR/metadata.json"
+          scp model_artifacts/model.txt "m710q:$DEPLOY_DIR/model.txt.tmp"
+          ssh m710q "mv $DEPLOY_DIR/model.txt.tmp $DEPLOY_DIR/model.txt"
