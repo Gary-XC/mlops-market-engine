@@ -7,6 +7,7 @@ import psycopg
 import redis
 from broker import EmaTracker, MockBroker
 from db import init_db, load_recent_closes
+from evaluator import evaluate_matured
 from model_loader import ModelReloader
 from pipeline import parse_bar, process_bar
 
@@ -21,6 +22,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 def main():
     conn = psycopg.connect(DATABASE_URL)
     init_db(conn)
+    evaluate_matured(conn)
+    conn.commit()
     r = redis.from_url(REDIS_URL, decode_responses=True)
     try:
         r.xgroup_create(STREAM, GROUP, id="0", mkstream=True)

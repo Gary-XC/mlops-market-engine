@@ -5,6 +5,7 @@ import time
 
 from broker import EmaTracker
 from db import insert_row
+from evaluator import evaluate_matured
 from model_loader import ModelReloader
 
 from shared.features import compute_features
@@ -24,6 +25,7 @@ def process_bar(bar: dict, conn, loader: ModelReloader, ema: EmaTracker, brokers
         conn.commit()
         return
     sym, close, bar_ts = bar["symbol"], bar["close"], bar["bar_ts"]
+    evaluate_matured(conn, symbol=sym, target_ts=bar_ts)
 
     if sym not in prev_close:
         ema.update(sym, close)

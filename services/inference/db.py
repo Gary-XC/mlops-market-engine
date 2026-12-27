@@ -30,9 +30,30 @@ CREATE TABLE IF NOT EXISTS equity_snapshots (
     realized_pnl DOUBLE PRECISION NOT NULL, unrealized_pnl DOUBLE PRECISION NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE TABLE IF NOT EXISTS prediction_evaluations (
+    id BIGSERIAL PRIMARY KEY,
+    prediction_id BIGINT NOT NULL UNIQUE REFERENCES predictions(id) ON DELETE CASCADE,
+    symbol TEXT NOT NULL,
+    bar_ts TIMESTAMPTZ NOT NULL,
+    target_ts TIMESTAMPTZ NOT NULL,
+    model_version TEXT NOT NULL,
+    prob_up DOUBLE PRECISION NOT NULL,
+    predicted_label INTEGER NOT NULL,
+    entry_close DOUBLE PRECISION NOT NULL,
+    target_close DOUBLE PRECISION NOT NULL,
+    actual_return_5m DOUBLE PRECISION NOT NULL,
+    actual_label INTEGER NOT NULL,
+    is_correct INTEGER NOT NULL,
+    brier_score DOUBLE PRECISION NOT NULL,
+    total_e2e_ms DOUBLE PRECISION NOT NULL,
+    evaluated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 CREATE INDEX IF NOT EXISTS idx_predictions_ts ON predictions (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_predictions_sym_bar ON predictions (symbol, bar_ts DESC);
 CREATE INDEX IF NOT EXISTS idx_trades_ts ON trades (bar_ts DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_equity_strat_ts ON equity_snapshots (strategy, bar_ts DESC);
+CREATE INDEX IF NOT EXISTS idx_eval_target_ts ON prediction_evaluations (target_ts DESC);
+CREATE INDEX IF NOT EXISTS idx_eval_bar_ts ON prediction_evaluations (bar_ts DESC);
 """
 
 
