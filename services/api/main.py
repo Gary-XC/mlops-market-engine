@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from queries import (
     get_drift,
+    get_evaluation,
     get_health,
     get_latency,
     get_prices,
@@ -38,6 +39,11 @@ def latency(window: str = "1h"):
 @app.get("/api/metrics/drift")
 def drift(window: str = "24h"):
     return get_drift(window)
+
+
+@app.get("/api/metrics/evaluation")
+def evaluation(window: str = "24h"):
+    return get_evaluation(window)
 
 
 @app.get("/api/strategies/summary")
