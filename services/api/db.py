@@ -37,3 +37,11 @@ def check_redis() -> tuple[bool, dict]:
         return bool(r.ping()), r.hgetall("metrics:ingestor")
     except Exception:  # noqa: BLE001
         return False, {}
+
+
+def get_live_prices_redis() -> dict[str, str]:
+    try:
+        r = redis.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=2)
+        return r.hgetall("prices:live")
+    except Exception:  # noqa: BLE001
+        return {}

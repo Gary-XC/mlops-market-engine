@@ -9,6 +9,7 @@ from queries import (
     get_drift,
     get_health,
     get_latency,
+    get_prices,
     get_strategies_summary,
     get_trades,
 )
@@ -45,5 +46,10 @@ def strategies_summary():
 
 
 @app.get("/api/trades")
-def trades(limit: int = Query(50, ge=1, le=200)):
+def trades(limit: int = Query(10, ge=1, le=200)):
     return get_trades(limit)
+
+
+@app.get("/api/prices")
+def prices(limit: int = Query(5, ge=1, le=50)):
+    return get_prices(limit)

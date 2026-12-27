@@ -45,7 +45,8 @@ async def stream_forever():
                         push_bar(r, bar)
 
                     if (dt := time.monotonic() - win_start) >= 1.0:
-                        set_metrics(r, "connected", last_tick, count / dt)
+                        live_prices = {sym: bar["close"] for sym, bar in open_bars.items()}
+                        set_metrics(r, "connected", last_tick, count / dt, live_prices)
                         count, win_start = 0, time.monotonic()
         except Exception as exc:  # noqa: BLE001
             log.warning("WS error (%s); retrying in %ds", exc, backoff)
